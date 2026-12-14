@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JcHoWvsZjdgi+MqBephMenUardcNvXa2y2KHi2e2Xl0='; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1P0XTF7/YCl1TieIWqW+7xyhptc7sNW+8p0zmuS0PW4='; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test: ¿tu negocio inmobiliario está listo para los datos y la IA? · Wuendy Mijares Rodríguez</title>
@@ -315,7 +315,7 @@ function pregunta(){
 function nivelDe(p){ return p <= 2 ? 1 : p <= 4 ? 2 : p <= 6 ? 3 : p <= 8 ? 4 : 5; }
 function resultado(animar){
   const t = TXT[lang];
-  const p = resp.reduce((a,b) => a+b, 0), n = nivelDe(p), nv = t.niveles[n-1];
+  const p = resp.reduce((a,b) => a+(b||0), 0), n = nivelDe(p), nv = t.niveles[n-1];
   $("#nivelN").textContent = `${t.nivel} ${n} ${t.de5}`;
   $("#t-res").textContent = nv[0];
   $("#desc").textContent = nv[1];
@@ -342,15 +342,19 @@ document.querySelectorAll(".idioma button").forEach(b => b.addEventListener("cli
   lang = b.dataset.lang; pinta();
 }));
 $("#empezar").addEventListener("click", () => { i = 0; resp = []; muestra("#p-preg"); pregunta(); });
+let ocupado = false;
 document.querySelectorAll(".resp").forEach(b => b.addEventListener("click", () => {
+  if(ocupado) return;
+  ocupado = true;
   resp[i] = Number(b.dataset.v);
   b.classList.add("marcada");
   setTimeout(() => {
+    ocupado = false;
     if(i < 9){ i++; pregunta(); }
     else { $("#barra").style.width = "100%"; muestra("#p-res"); resultado(true); }
   }, 220);
 }));
-$("#atras").addEventListener("click", () => { if(i > 0){ i--; pregunta(); } });
+$("#atras").addEventListener("click", () => { if(!ocupado && i > 0){ i--; pregunta(); } });
 $("#repetir").addEventListener("click", () => { i = 0; resp = []; muestra("#p-intro"); });
 pinta();
 </script>
